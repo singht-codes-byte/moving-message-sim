@@ -1,0 +1,115 @@
+#include "raylib.h"
+#include "hfont.h"
+#include <iostream>
+#include <string>
+#include "MenuContext.h"
+#include "MovingMessageHandler.h"
+
+int main()
+{
+	const int screenWidth = 1024;
+	const int screenHeight = 768;
+	const int fontSize = 30;
+
+	InitWindow(screenWidth, screenHeight, "raylib basic window");
+	SetTargetFPS(60);
+
+	MenuContext menuContext;
+	MovingMessageHandler movingMessageHandler;
+	while(!WindowShouldClose())
+	{
+		BeginDrawing();
+		ClearBackground(RAYWHITE);
+
+		switch (menuContext.getScreenId())
+		{
+			case SCREEN_MENU:
+			{
+				char menu_option = '\0';
+				if (int ch = GetKeyPressed(); ch != 0)
+				{
+					menu_option = static_cast<char>(ch);
+					menuContext.setScreenId(ch);
+				}
+
+				DrawText("WELCOME TO MOVING MESSAGE DISPLAY PROGRAM", 10, 10, fontSize, DARKGRAY);
+				DrawText("1. Open saved Messagen", 10, 60, fontSize, DARKGRAY);
+				DrawText("2. Save Messagen", 10, 100, fontSize, DARKGRAY);
+				DrawText("3. Create Message", 10, 140, fontSize, DARKGRAY);
+				DrawText("4. RUN Message", 10, 180, fontSize, DARKGRAY);
+
+				DrawText("Enter your choice (1-4) or ESC to exit", 10, 220, fontSize, DARKGRAY);
+				DrawText(std::string(1, menu_option).c_str(), 700, 220, fontSize, DARKGRAY);
+
+				DrawText(menuContext.getStatusMessage().c_str(), 10, 460, fontSize, DARKGRAY);
+				break;
+			}
+			case SCREEN_OPEN:
+			{
+				DrawText("Open saved Message", 10, 10, fontSize, DARKGRAY);
+				DrawText("Enter the file name to open:", 10, 60, fontSize, DARKGRAY);
+
+				int fname_ch = 0;
+				while (fname_ch = GetKeyPressed())
+				{
+					if (menuContext.processFileNameInput(fname_ch))
+					{
+						if (movingMessageHandler.loadMessageFromFile(menuContext.getFileName()))
+						{
+							menuContext.setStatusMessage("File successfully loaded with message");
+						}
+						else
+						{
+							menuContext.setStatusMessage("Error: File not found.");
+						}
+						menuContext.setScreenId('0'); // Return to menu after processing
+					}
+				}
+
+				DrawText(menuContext.getFileName().c_str(), 10, 100, fontSize, DARKGRAY);
+				break;
+			}
+			case SCREEN_SAVE:
+			{
+				DrawText("Save Message", 10, 10, fontSize, DARKGRAY);
+				DrawText("Enter the file name to save:", 10, 60, fontSize, DARKGRAY);
+
+				int fname_ch = 0;
+				while (fname_ch = GetKeyPressed())
+				{
+					if (menuContext.processFileNameInput(fname_ch))
+					{
+						if (movingMessageHandler.saveMessageToFile(menuContext.getFileName()))
+						{
+							menuContext.setStatusMessage("File successfully saved.");
+						}
+						else
+						{
+							menuContext.setStatusMessage("Error: Unable to create file.");
+						}
+						menuContext.setScreenId('0'); // Return to menu after processing
+					}
+				}
+
+				DrawText(menuContext.getFileName().c_str(), 10, 100, fontSize, DARKGRAY);
+				break;
+			}
+			case SCREEN_CREATE:
+			{
+				DrawText("Create Message - Not implemented yet", 10, 10, fontSize, DARKGRAY);
+				break;
+			}
+			case SCREEN_RUN:
+			{
+				DrawText("Run Message", 10, 10, fontSize, DARKGRAY);
+				movingMessageHandler.scrollMessage();
+				movingMessageHandler.renderGrid();
+				break;
+			}
+		}
+
+		EndDrawing();
+	}
+	CloseWindow();
+	return 0;
+}
