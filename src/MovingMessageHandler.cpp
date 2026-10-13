@@ -35,6 +35,16 @@ void MovingMessageHandler::setMessageBuffer(const std::vector<unsigned char>& me
 	decodedMessageBuffer = message;
 }
 
+void MovingMessageHandler::addGlyphToMessage(const std::vector<unsigned char>& glyph)
+{
+	decodedMessageBuffer.insert(decodedMessageBuffer.end(), glyph.begin(), glyph.end());
+}
+
+bool MovingMessageHandler::removeGlyphFromMessage()
+{
+	return false;
+}
+
 std::vector<unsigned char> MovingMessageHandler::getMessageBuffer() const
 {
 	return decodedMessageBuffer;

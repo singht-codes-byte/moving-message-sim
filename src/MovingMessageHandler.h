@@ -13,6 +13,8 @@ public:
 	void scrollMessage();
 
 	void setMessageBuffer(const std::vector<unsigned char>& message);
+	void addGlyphToMessage(const std::vector<unsigned char>& glyph);
+	bool removeGlyphFromMessage();
 	std::vector<unsigned char> getMessageBuffer() const;
 
 	bool loadMessageFromFile(const std::string& filename);

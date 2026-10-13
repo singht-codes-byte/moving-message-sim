@@ -1,9 +1,9 @@
 #include "raylib.h"
-#include "hfont.h"
 #include <iostream>
 #include <string>
 #include "MenuContext.h"
 #include "MovingMessageHandler.h"
+#include "MovingMessageComposer.h"
 
 int main()
 {
@@ -16,6 +16,7 @@ int main()
 
 	MenuContext menuContext;
 	MovingMessageHandler movingMessageHandler;
+	MovingMessageComposer movingMessageComposer(movingMessageHandler);
 	while(!WindowShouldClose())
 	{
 		BeginDrawing();
@@ -96,7 +97,12 @@ int main()
 			}
 			case SCREEN_CREATE:
 			{
-				DrawText("Create Message - Not implemented yet", 10, 10, fontSize, DARKGRAY);
+				DrawText("Create Message", 10, 10, fontSize, DARKGRAY);
+				movingMessageComposer.displayOptions();
+				if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+				{
+					movingMessageComposer.processMouseInput(GetMousePosition());
+				}
 				break;
 			}
 			case SCREEN_RUN:
@@ -104,6 +110,11 @@ int main()
 				DrawText("Run Message", 10, 10, fontSize, DARKGRAY);
 				movingMessageHandler.scrollMessage();
 				movingMessageHandler.renderGrid();
+				break;
+			}
+			default:
+			{
+				DrawText("Unknown screen", 10, 10, fontSize, DARKGRAY);
 				break;
 			}
 		}
