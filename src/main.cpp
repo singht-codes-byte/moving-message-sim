@@ -17,6 +17,7 @@ int main()
 	MenuContext menuContext;
 	MovingMessageHandler movingMessageHandler;
 	MovingMessageComposer movingMessageComposer(movingMessageHandler);
+	bool stateOnEnter = true;
 	while(!WindowShouldClose())
 	{
 		BeginDrawing();
@@ -31,6 +32,7 @@ int main()
 				{
 					menu_option = static_cast<char>(ch);
 					menuContext.setScreenId(ch);
+					stateOnEnter = true;
 				}
 
 				DrawText("WELCOME TO MOVING MESSAGE DISPLAY PROGRAM", 10, 10, fontSize, DARKGRAY);
@@ -97,16 +99,28 @@ int main()
 			}
 			case SCREEN_CREATE:
 			{
+				if (stateOnEnter) {
+					movingMessageComposer.resetComposer();
+					stateOnEnter = false;
+				}
 				DrawText("Create Message", 10, 10, fontSize, DARKGRAY);
 				movingMessageComposer.displayOptions();
 				if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
 				{
-					movingMessageComposer.processMouseInput(GetMousePosition());
+					bool status = movingMessageComposer.processMouseInput(GetMousePosition());
+					if (status == false) {
+						menuContext.setScreenId('0'); // Return to menu after processing
+					}
 				}
 				break;
 			}
 			case SCREEN_RUN:
 			{
+				if (stateOnEnter) {
+					movingMessageHandler.resetMessageScroll();
+					movingMessageHandler.setGridStartPosition({ 20, 80 });
+					stateOnEnter = false;
+				}
 				DrawText("Run Message", 10, 10, fontSize, DARKGRAY);
 				movingMessageHandler.scrollMessage();
 				movingMessageHandler.renderGrid();

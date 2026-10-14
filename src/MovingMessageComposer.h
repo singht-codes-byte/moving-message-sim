@@ -29,11 +29,12 @@ public:
 class MovingMessageComposer {
 public:
 	MovingMessageComposer(MovingMessageHandler& handler);
-	void processMouseInput(Vector2 mouse);
-	void processActionButtonClick(Button* action);
+	bool processMouseInput(Vector2 mouse);
+	bool processActionButtonClick(Button* action);
 	void processGlyphButtonClick(GlyphButton* glyph);
 	void addGlyphButtons(unsigned char* font, int columns, int rows);
 	void displayOptions();
+	void resetComposer();
 private:
 	MovingMessageHandler& messageHandler;
 	bool isInitialized = false;

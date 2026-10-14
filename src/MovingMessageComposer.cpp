@@ -36,9 +36,9 @@ void GlyphButton::draw() const
 {
 	DrawRectangleRec(rect, LIGHTGRAY);
 
-	const int x_offset = 3;
-	const int y_offset = 3;
-	const int radius = 1;
+	const int x_offset = 7;
+	const int y_offset = 7;
+	const int radius = 3;
 	int x = rect.x + x_offset;
 	int y = rect.y + y_offset;
 	for (size_t col = 0; col < glyphCodes.size(); ++col)
@@ -59,14 +59,13 @@ MovingMessageComposer::MovingMessageComposer(MovingMessageHandler& handler)
 {
 }
 
-void MovingMessageComposer::processMouseInput(Vector2 mouse)
+bool MovingMessageComposer::processMouseInput(Vector2 mouse)
 {
 	for (auto& button : actionButtons)
 	{
 		if (button.isClicked(mouse))
 		{
-			processActionButtonClick(&button);
-			return;
+			return processActionButtonClick(&button);
 		}
 	}
 	for (auto& button : glyphButtons)
@@ -74,12 +73,13 @@ void MovingMessageComposer::processMouseInput(Vector2 mouse)
 		if (button.isClicked(mouse))
 		{
 			processGlyphButtonClick(&button);
-			return;
+			break;
 		}
 	}
+	return true;
 }
 
-void MovingMessageComposer::processActionButtonClick(Button* button)
+bool MovingMessageComposer::processActionButtonClick(Button* button)
 {
 	if (button->label == "General Char") {
 		ADD_GLYPH_BUTTON(full_char)
@@ -100,13 +100,15 @@ void MovingMessageComposer::processActionButtonClick(Button* button)
 
 	}
 	else if (button->label == "Done") {
-
+		return false;
 	}
+	return true;
 }
 
 void MovingMessageComposer::processGlyphButtonClick(GlyphButton* button)
 {
 	messageHandler.addGlyphToMessage(button->glyphCodes);
+	messageHandler.shiftMessage(button->glyphCodes.size(), false);
 }
 
 void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, int rows)
@@ -118,13 +120,14 @@ void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, in
 	int button_grid_col = 0;
 	int button_grid_row = 0;
 
-	float buttonWidth = 40;
-	float buttonHeight = 40;
+	float buttonWidth = 60;
+	float buttonHeight = 60;
+	float offset = 20;
 
 	for (int row = 0; row < rows; ++row) {
 		GlyphButton glyphBtn(Rectangle{
-			200 + button_grid_col * buttonWidth,
-			50 + button_grid_row * buttonHeight,
+			200 + button_grid_col * (buttonWidth + offset),
+			50 + button_grid_row * (buttonHeight + offset),
 			buttonWidth,
 			buttonHeight
 			});
@@ -138,7 +141,7 @@ void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, in
 		glyphButtons.push_back(glyphBtn);
 
 		++button_grid_col;
-		if (button_grid_col > button_grid_max_cols) {
+		if (button_grid_col >= button_grid_max_cols) {
 			button_grid_col = 0;
 			++button_grid_row;
 		}
@@ -150,14 +153,25 @@ void MovingMessageComposer::displayOptions()
 	if (!isInitialized) {
 		float buttonWidth = 180;
 		float buttonHeight = 40;
-		actionButtons.push_back(Button("General Char",	Rectangle{ 10, 50, buttonWidth, buttonHeight }));
-		actionButtons.push_back(Button("Half Char",		Rectangle{ 10, 100, buttonWidth, buttonHeight }));
-		actionButtons.push_back(Button("Matra",			Rectangle{ 10, 150, buttonWidth, buttonHeight }));
-		actionButtons.push_back(Button("Special Char",	Rectangle{ 10, 200, buttonWidth, buttonHeight }));
-		actionButtons.push_back(Button("Space",			Rectangle{ 10, 250, buttonWidth, buttonHeight }));
-		actionButtons.push_back(Button("Del",			Rectangle{ 10, 300, buttonWidth, buttonHeight }));
-		actionButtons.push_back(Button("Done",			Rectangle{ 10, 350, buttonWidth, buttonHeight }));
+		float offset = 55;
+		float button_y = 50;
+		actionButtons.push_back(Button("General Char",	Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+		button_y += offset;
+		actionButtons.push_back(Button("Half Char",		Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+		button_y += offset;
+		actionButtons.push_back(Button("Matra",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+		button_y += offset;
+		actionButtons.push_back(Button("Special Char",	Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+		button_y += offset;
+		actionButtons.push_back(Button("Space",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+		button_y += offset;
+		actionButtons.push_back(Button("Del",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+		button_y += offset;
+		actionButtons.push_back(Button("Done",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+		button_y += offset;
 
+		messageHandler.clearGrid();
+		messageHandler.setGridStartPosition({ 20, button_y });
 		isInitialized = true;
 	}
 	for (auto& button : actionButtons) {
@@ -166,5 +180,11 @@ void MovingMessageComposer::displayOptions()
 	for (auto& button : glyphButtons) {
 		button.draw();
 	}
+	messageHandler.renderGrid();
 }
 
+void MovingMessageComposer::resetComposer()
+{
+	isInitialized = false;
+	actionButtons.clear();
+}

@@ -2,6 +2,13 @@
 #include "raylib.h"
 #include <fstream>
 
+MovingMessageHandler::MovingMessageHandler()
+{
+	gridStartPosition.x = 20;
+	gridStartPosition.y = 80;
+	clearGrid();
+}
+
 void MovingMessageHandler::clearGrid()
 {
 	decodedMessageBuffer.clear();
@@ -9,10 +16,20 @@ void MovingMessageHandler::clearGrid()
 	ledGrid.fill(0);
 }
 
+void MovingMessageHandler::setGridStartPosition(Vector2 start)
+{
+	gridStartPosition = start;
+}
+
+void MovingMessageHandler::resetMessageScroll()
+{
+	currentMessageIndex = 0;
+}
+
 void MovingMessageHandler::renderGrid()
 {
-	int x = 20;
-	int y = 80;
+	int x = gridStartPosition.x;
+	int y = gridStartPosition.y;
 	const int x_offset = 20;
 	const int y_offset = 20;
 	const int radius = 9;
@@ -95,10 +112,32 @@ void MovingMessageHandler::scrollMessage()
 		return;
 
 	lastScrollTime = now;
-	for (size_t col = 0; col < ledGrid.size() - 1; ++col)
+
+	// shift once
+	shiftMessage(1, true);
+}
+
+void MovingMessageHandler::shiftMessage(size_t count, bool rollover)
+{
+	if (currentMessageIndex >= decodedMessageBuffer.size())
+		return;
+
+	for (size_t col = 0; col < ledGrid.size() - count; ++col)
 	{
-		ledGrid[col] = ledGrid[col + 1];
+		ledGrid[col] = ledGrid[col + count];
 	}
-	ledGrid[ledGrid.size() - 1] = decodedMessageBuffer[currentMessageIndex];
-	currentMessageIndex = (currentMessageIndex + 1) % decodedMessageBuffer.size();
+
+	for (size_t col = ledGrid.size() - count; col < ledGrid.size(); ++col)
+	{
+		ledGrid[col] = decodedMessageBuffer[currentMessageIndex];
+
+		if (rollover)
+		{
+			currentMessageIndex = (currentMessageIndex + 1) % decodedMessageBuffer.size();
+		}
+		else
+		{
+			currentMessageIndex = currentMessageIndex + 1;
+		}
+	}
 }
