@@ -13,6 +13,8 @@ A small C++/raylib application for composing and animating LED-style moving text
 
 The project is built with CMake and uses the `raylib` graphics library for rendering.
 
+![Image](demo1.png)
+
 ## Features
 
 - LED-style message rendering with animated horizontal scrolling

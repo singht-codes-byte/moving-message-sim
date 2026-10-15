@@ -170,8 +170,7 @@ void MovingMessageComposer::displayOptions()
 		actionButtons.push_back(Button("Space",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
 		button_y += offset;
 		actionButtons.push_back(Button("Del",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
-		button_y += offset;
-		button_y += offset;
+		button_y += offset*4;
 
 		messageHandler.clearGrid();
 		messageHandler.setGridStartPosition({ 20, button_y });
