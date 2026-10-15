@@ -12,8 +12,7 @@ MovingMessageHandler::MovingMessageHandler()
 void MovingMessageHandler::clearGrid()
 {
 	decodedMessageBuffer.clear();
-	currentMessageIndex = 0; {}
-	ledGrid.fill(0);
+	resetMessageScroll();
 }
 
 void MovingMessageHandler::setGridStartPosition(Vector2 start)
@@ -23,7 +22,8 @@ void MovingMessageHandler::setGridStartPosition(Vector2 start)
 
 void MovingMessageHandler::resetMessageScroll()
 {
-	currentMessageIndex = 0;
+	ledGrid.fill(0);
+	currentMessageIndex = -ledGrid.size(); // start from blank display
 }
 
 void MovingMessageHandler::renderGrid()
@@ -55,16 +55,39 @@ void MovingMessageHandler::setMessageBuffer(const std::vector<unsigned char>& me
 void MovingMessageHandler::addGlyphToMessage(const std::vector<unsigned char>& glyph)
 {
 	decodedMessageBuffer.insert(decodedMessageBuffer.end(), glyph.begin(), glyph.end());
+	glyphWidthTracker.push_back(glyph.size());
+}
+
+void MovingMessageHandler::addSpace(size_t spaceWidth)
+{
+	for (size_t col = 0; col < spaceWidth; ++col) {
+		decodedMessageBuffer.push_back(0x00);
+	}
+	glyphWidthTracker.push_back(spaceWidth);
 }
 
 bool MovingMessageHandler::removeGlyphFromMessage()
 {
+	if (glyphWidthTracker.size() > 0) {
+		size_t lastGlyphWidth = glyphWidthTracker.back();
+		glyphWidthTracker.pop_back();
+		//decodedMessageBuffer.erase(decodedMessageBuffer.end() - lastGlyphWidth, decodedMessageBuffer.end());
+		decodedMessageBuffer.resize(decodedMessageBuffer.size() - lastGlyphWidth);
+
+		shiftMessage(-lastGlyphWidth);
+		return true;
+	}
 	return false;
 }
 
 std::vector<unsigned char> MovingMessageHandler::getMessageBuffer() const
 {
 	return decodedMessageBuffer;
+}
+
+size_t MovingMessageHandler::getMessageBufferSize() const
+{
+	return decodedMessageBuffer.size();
 }
 
 bool MovingMessageHandler::loadMessageFromFile(const std::string& filename)
@@ -114,30 +137,26 @@ void MovingMessageHandler::scrollMessage()
 	lastScrollTime = now;
 
 	// shift once
-	shiftMessage(1, true);
+	shiftMessage(1);
 }
 
-void MovingMessageHandler::shiftMessage(size_t count, bool rollover)
+void MovingMessageHandler::shiftMessage(int count)
 {
-	if (currentMessageIndex >= decodedMessageBuffer.size())
-		return;
+	currentMessageIndex += count;
+	// once complete message go out of screen, then start from beginning
+	if (currentMessageIndex > (int)decodedMessageBuffer.size())
+		currentMessageIndex = -ledGrid.size();
 
-	for (size_t col = 0; col < ledGrid.size() - count; ++col)
-	{
-		ledGrid[col] = ledGrid[col + count];
-	}
-
-	for (size_t col = ledGrid.size() - count; col < ledGrid.size(); ++col)
-	{
-		ledGrid[col] = decodedMessageBuffer[currentMessageIndex];
-
-		if (rollover)
-		{
-			currentMessageIndex = (currentMessageIndex + 1) % decodedMessageBuffer.size();
+	// we are no more shifting the message
+	// rather mapping the decodedMessageBuffer to ledGrid at required indices
+	// this approach is efficient and works in both directions
+	for (size_t col = 0; col < ledGrid.size(); ++col) {
+		int effectiveIndex = col + currentMessageIndex;
+		if (effectiveIndex >= 0 && effectiveIndex < decodedMessageBuffer.size()) {
+			ledGrid[col] = decodedMessageBuffer[effectiveIndex];
 		}
-		else
-		{
-			currentMessageIndex = currentMessageIndex + 1;
+		else {
+			ledGrid[col] = 0x00;
 		}
 	}
 }

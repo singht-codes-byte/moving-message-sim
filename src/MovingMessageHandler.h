@@ -16,19 +16,22 @@ public:
 	void resetMessageScroll();
 	void renderGrid();
 	void scrollMessage();
-	void shiftMessage(size_t count, bool rollover);
+	void shiftMessage(int count);
 
 	void setMessageBuffer(const std::vector<unsigned char>& message);
 	void addGlyphToMessage(const std::vector<unsigned char>& glyph);
+	void addSpace(size_t spaceWidth);
 	bool removeGlyphFromMessage();
 	std::vector<unsigned char> getMessageBuffer() const;
+	size_t getMessageBufferSize() const;
 
 	bool loadMessageFromFile(const std::string& filename);
 	bool saveMessageToFile(const std::string& filename) const;
 private:
 	std::array<unsigned char, NUM_COLUMNS> ledGrid;
 	std::vector<unsigned char> decodedMessageBuffer;
-	size_t currentMessageIndex = 0;
+	std::vector<size_t> glyphWidthTracker;
+	int currentMessageIndex = 0;
 	double lastScrollTime = 0.0;
 	Vector2 gridStartPosition;
 };

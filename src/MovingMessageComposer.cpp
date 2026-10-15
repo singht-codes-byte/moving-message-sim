@@ -94,17 +94,18 @@ void MovingMessageComposer::processActionButtonClick(Button* button)
 		ADD_GLYPH_BUTTON(special_char)
 	}
 	else if (button->label == "Space") {
-
+		messageHandler.addSpace(5);
+		messageHandler.shiftMessage(5);
 	}
 	else if (button->label == "Del") {
-
+		messageHandler.removeGlyphFromMessage();
 	}
 }
 
 void MovingMessageComposer::processGlyphButtonClick(GlyphButton* button)
 {
 	messageHandler.addGlyphToMessage(button->glyphCodes);
-	messageHandler.shiftMessage(button->glyphCodes.size(), false);
+	messageHandler.shiftMessage(button->glyphCodes.size());
 }
 
 void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, int rows)
