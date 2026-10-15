@@ -59,13 +59,14 @@ MovingMessageComposer::MovingMessageComposer(MovingMessageHandler& handler)
 {
 }
 
-bool MovingMessageComposer::processMouseInput(Vector2 mouse)
+void MovingMessageComposer::processMouseInput(Vector2 mouse)
 {
 	for (auto& button : actionButtons)
 	{
 		if (button.isClicked(mouse))
 		{
-			return processActionButtonClick(&button);
+			processActionButtonClick(&button);
+			return;
 		}
 	}
 	for (auto& button : glyphButtons)
@@ -73,13 +74,12 @@ bool MovingMessageComposer::processMouseInput(Vector2 mouse)
 		if (button.isClicked(mouse))
 		{
 			processGlyphButtonClick(&button);
-			break;
+			return;
 		}
 	}
-	return true;
 }
 
-bool MovingMessageComposer::processActionButtonClick(Button* button)
+void MovingMessageComposer::processActionButtonClick(Button* button)
 {
 	if (button->label == "General Char") {
 		ADD_GLYPH_BUTTON(full_char)
@@ -99,10 +99,6 @@ bool MovingMessageComposer::processActionButtonClick(Button* button)
 	else if (button->label == "Del") {
 
 	}
-	else if (button->label == "Done") {
-		return false;
-	}
-	return true;
 }
 
 void MovingMessageComposer::processGlyphButtonClick(GlyphButton* button)
@@ -167,7 +163,6 @@ void MovingMessageComposer::displayOptions()
 		button_y += offset;
 		actionButtons.push_back(Button("Del",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
 		button_y += offset;
-		actionButtons.push_back(Button("Done",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
 		button_y += offset;
 
 		messageHandler.clearGrid();

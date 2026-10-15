@@ -5,6 +5,8 @@
 #include "MovingMessageHandler.h"
 #include "MovingMessageComposer.h"
 
+void HandleBackButton(Button& backButton, MenuContext& menuContext);
+
 int main()
 {
 	const int screenWidth = 1024;
@@ -18,6 +20,9 @@ int main()
 	MovingMessageHandler movingMessageHandler;
 	MovingMessageComposer movingMessageComposer(movingMessageHandler);
 	bool stateOnEnter = true;
+
+	// back key for all states
+	Button backButton("Back", { 800, 5, 180, 40 });
 	while(!WindowShouldClose())
 	{
 		BeginDrawing();
@@ -70,6 +75,7 @@ int main()
 				}
 
 				DrawText(menuContext.getFileName().c_str(), 10, 100, fontSize, DARKGRAY);
+				HandleBackButton(backButton, menuContext);
 				break;
 			}
 			case SCREEN_SAVE:
@@ -95,6 +101,7 @@ int main()
 				}
 
 				DrawText(menuContext.getFileName().c_str(), 10, 100, fontSize, DARKGRAY);
+				HandleBackButton(backButton, menuContext);
 				break;
 			}
 			case SCREEN_CREATE:
@@ -107,11 +114,9 @@ int main()
 				movingMessageComposer.displayOptions();
 				if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
 				{
-					bool status = movingMessageComposer.processMouseInput(GetMousePosition());
-					if (status == false) {
-						menuContext.setScreenId('0'); // Return to menu after processing
-					}
+					movingMessageComposer.processMouseInput(GetMousePosition());
 				}
+				HandleBackButton(backButton, menuContext);
 				break;
 			}
 			case SCREEN_RUN:
@@ -124,11 +129,13 @@ int main()
 				DrawText("Run Message", 10, 10, fontSize, DARKGRAY);
 				movingMessageHandler.scrollMessage();
 				movingMessageHandler.renderGrid();
+				HandleBackButton(backButton, menuContext);
 				break;
 			}
 			default:
 			{
 				DrawText("Unknown screen", 10, 10, fontSize, DARKGRAY);
+				HandleBackButton(backButton, menuContext);
 				break;
 			}
 		}
@@ -137,4 +144,13 @@ int main()
 	}
 	CloseWindow();
 	return 0;
+}
+
+void HandleBackButton(Button& backButton, MenuContext& menuContext)
+{
+	backButton.draw();
+	if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && backButton.isClicked(GetMousePosition()))
+	{
+		menuContext.setScreenId('0'); // Return to menu after processing
+	}
 }

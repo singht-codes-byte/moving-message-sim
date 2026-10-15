@@ -29,8 +29,8 @@ public:
 class MovingMessageComposer {
 public:
 	MovingMessageComposer(MovingMessageHandler& handler);
-	bool processMouseInput(Vector2 mouse);
-	bool processActionButtonClick(Button* action);
+	void processMouseInput(Vector2 mouse);
+	void processActionButtonClick(Button* action);
 	void processGlyphButtonClick(GlyphButton* glyph);
 	void addGlyphButtons(unsigned char* font, int columns, int rows);
 	void displayOptions();
