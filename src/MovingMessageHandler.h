@@ -20,6 +20,7 @@ public:
 
 	void setMessageBuffer(const std::vector<unsigned char>& message);
 	void addGlyphToMessage(const std::vector<unsigned char>& glyph);
+	void mergeGlyphToMessage(const std::vector<unsigned char>& glyph);
 	void addSpace(size_t spaceWidth);
 	bool removeGlyphFromMessage();
 	std::vector<unsigned char> getMessageBuffer() const;

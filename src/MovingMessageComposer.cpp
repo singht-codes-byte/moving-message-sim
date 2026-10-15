@@ -104,8 +104,15 @@ void MovingMessageComposer::processActionButtonClick(Button* button)
 
 void MovingMessageComposer::processGlyphButtonClick(GlyphButton* button)
 {
-	messageHandler.addGlyphToMessage(button->glyphCodes);
-	messageHandler.shiftMessage(button->glyphCodes.size());
+	if (detectMergingGlyph(button))
+	{
+		messageHandler.mergeGlyphToMessage(button->glyphCodes);
+	}
+	else
+	{
+		messageHandler.addGlyphToMessage(button->glyphCodes);
+		messageHandler.shiftMessage(button->glyphCodes.size());
+	}
 }
 
 void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, int rows)
@@ -183,4 +190,14 @@ void MovingMessageComposer::resetComposer()
 {
 	isInitialized = false;
 	actionButtons.clear();
+}
+
+bool MovingMessageComposer::detectMergingGlyph(GlyphButton* glyph)
+{
+	unsigned char matraMask = 0b01111000;
+	for (auto& byte : glyph->glyphCodes) {
+		if (byte & matraMask)
+			return false;
+	}
+	return true;
 }

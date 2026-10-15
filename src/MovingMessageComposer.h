@@ -35,6 +35,7 @@ public:
 	void addGlyphButtons(unsigned char* font, int columns, int rows);
 	void displayOptions();
 	void resetComposer();
+	bool detectMergingGlyph(GlyphButton* glyph);
 private:
 	MovingMessageHandler& messageHandler;
 	bool isInitialized = false;

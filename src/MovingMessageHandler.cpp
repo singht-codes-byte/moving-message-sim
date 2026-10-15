@@ -58,6 +58,14 @@ void MovingMessageHandler::addGlyphToMessage(const std::vector<unsigned char>& g
 	glyphWidthTracker.push_back(glyph.size());
 }
 
+void MovingMessageHandler::mergeGlyphToMessage(const std::vector<unsigned char>& glyph)
+{
+	for (int i = glyph.size(); i > 0; --i) {
+		decodedMessageBuffer[decodedMessageBuffer.size() - i] |= glyph[glyph.size() - i];
+	}
+	shiftMessage(0); // to refresh
+}
+
 void MovingMessageHandler::addSpace(size_t spaceWidth)
 {
 	for (size_t col = 0; col < spaceWidth; ++col) {
@@ -96,11 +104,9 @@ bool MovingMessageHandler::loadMessageFromFile(const std::string& filename)
 	if (file.is_open())
 	{
 		clearGrid();
-
-		while (!file.eof())
+		unsigned char byte;
+		while (file.read((char*)(&byte), sizeof(byte)))
 		{
-			unsigned char byte;
-			file.read((char*)(&byte), sizeof(byte));
 			decodedMessageBuffer.push_back(byte);
 		}
 		file.close();

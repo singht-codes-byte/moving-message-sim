@@ -127,7 +127,10 @@ int main()
 					stateOnEnter = false;
 				}
 				DrawText("Run Message", 10, 10, fontSize, DARKGRAY);
-				movingMessageHandler.scrollMessage();
+				if (!IsMouseButtonDown(MOUSE_LEFT_BUTTON)) // hold scrolling if mouse button pressed
+				{
+					movingMessageHandler.scrollMessage();
+				}
 				movingMessageHandler.renderGrid();
 				HandleBackButton(backButton, menuContext);
 				break;
