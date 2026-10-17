@@ -4,6 +4,7 @@
 #include "MenuContext.h"
 #include "MovingMessageHandler.h"
 #include "MovingMessageComposer.h"
+#include "FontManager.h"
 
 void HandleBackButton(Button& backButton, MenuContext& menuContext);
 
@@ -16,9 +17,13 @@ int main()
 	InitWindow(screenWidth, screenHeight, "raylib basic window");
 	SetTargetFPS(60);
 
+	FontManager fontManager;
+	fontManager.LoadFont("hfont.h");
+	fontManager.setActiveFont("hfont.h");
+
 	MenuContext menuContext;
 	MovingMessageHandler movingMessageHandler;
-	MovingMessageComposer movingMessageComposer(movingMessageHandler);
+	MovingMessageComposer movingMessageComposer(movingMessageHandler, fontManager);
 	bool stateOnEnter = true;
 
 	// back key for all states
@@ -41,8 +46,8 @@ int main()
 				}
 
 				DrawText("WELCOME TO MOVING MESSAGE DISPLAY PROGRAM", 10, 10, fontSize, DARKGRAY);
-				DrawText("1. Open saved Messagen", 10, 60, fontSize, DARKGRAY);
-				DrawText("2. Save Messagen", 10, 100, fontSize, DARKGRAY);
+				DrawText("1. Open saved Message", 10, 60, fontSize, DARKGRAY);
+				DrawText("2. Save Message", 10, 100, fontSize, DARKGRAY);
 				DrawText("3. Create Message", 10, 140, fontSize, DARKGRAY);
 				DrawText("4. RUN Message", 10, 180, fontSize, DARKGRAY);
 

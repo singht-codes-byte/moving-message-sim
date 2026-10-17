@@ -1,63 +1,9 @@
 #include "MovingMessageComposer.h"
 #include "raylib.h"
-#include "hfont.h"
 
-Button::Button(const std::string& label, Rectangle rect)
-	: label(label), rect(rect)
-{}
-
-bool Button::isClicked(Vector2 mouse) const
-{
-	if (CheckCollisionPointRec(mouse, rect))
-		return true;
-	return false;
-}
-
-void Button::draw() const
-{
-	DrawRectangleRec(rect, LIGHTGRAY);
-
-	int fontSize = 20;
-	int textWidth = MeasureText(label.c_str(), fontSize);
-
-	DrawText(
-		label.c_str(),
-		rect.x + (rect.width - textWidth) / 2,
-		rect.y + (rect.height - fontSize) / 2,
-		fontSize,
-		DARKGRAY);
-}
-
-GlyphButton::GlyphButton(Rectangle rect) :
-	Button("", rect)
-{}
-
-void GlyphButton::draw() const
-{
-	DrawRectangleRec(rect, LIGHTGRAY);
-
-	const int x_offset = 7;
-	const int y_offset = 7;
-	const int radius = 3;
-	int x = rect.x + x_offset;
-	int y = rect.y + y_offset;
-	for (size_t col = 0; col < glyphCodes.size(); ++col)
-	{
-		unsigned char columnData = glyphCodes[col];
-		for (int row = 0; row < 8; ++row)
-		{
-			bool isOn = (columnData & (1 << row)) != 0;
-			if (isOn)
-			{
-				DrawCircle(x + x_offset * col, y + y_offset * row, radius, RED);
-			}
-		}
-	}
-
-}
-
-MovingMessageComposer::MovingMessageComposer(MovingMessageHandler& handler)
+MovingMessageComposer::MovingMessageComposer(MovingMessageHandler& handler, FontManager& fontManager)
     : messageHandler(handler)
+	, fontManager(fontManager)
 {
 }
 
@@ -83,24 +29,20 @@ void MovingMessageComposer::processMouseInput(Vector2 mouse)
 
 void MovingMessageComposer::processActionButtonClick(Button* button)
 {
-	if (button->label == "General Char") {
-		ADD_GLYPH_BUTTON(full_char)
-	}
-	else if (button->label == "Half Char") {
-		ADD_GLYPH_BUTTON(half_char)
-	}
-	else if (button->label == "Matra") {
-		ADD_GLYPH_BUTTON(matra)
-	}
-	else if (button->label == "Special Char") {
-		ADD_GLYPH_BUTTON(special_char)
-	}
-	else if (button->label == "Space") {
+	if (button->label == "Space") {
 		messageHandler.addSpace(5);
 		messageHandler.shiftMessage(5);
 	}
 	else if (button->label == "Del") {
 		messageHandler.removeGlyphFromMessage();
+	}
+	else
+	{
+		int numGlyphs = fontManager.GetActiveFont()->getGlyphCount(button->label);
+		if (numGlyphs > 0)
+		{
+			addGlyphButtons(button->label, numGlyphs);
+		}
 	}
 }
 
@@ -117,7 +59,7 @@ void MovingMessageComposer::processGlyphButtonClick(GlyphButton* button)
 	}
 }
 
-void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, int rows)
+void MovingMessageComposer::addGlyphButtons(const std::string& type, int numGlyphs)
 {
 	glyphButtons.clear();
 
@@ -130,7 +72,7 @@ void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, in
 	float buttonHeight = 60;
 	float offset = 20;
 
-	for (int row = 0; row < rows; ++row) {
+	for (int row = 0; row < numGlyphs; ++row) {
 		GlyphButton glyphBtn(Rectangle{
 			200 + button_grid_col * (buttonWidth + offset),
 			50 + button_grid_row * (buttonHeight + offset),
@@ -138,11 +80,7 @@ void MovingMessageComposer::addGlyphButtons(unsigned char* font, int columns, in
 			buttonHeight
 			});
 
-		for (int col = 0; col < columns; ++col) {
-			unsigned char code = *(font + (row * columns) + col);
-			if (code != 0)
-				glyphBtn.glyphCodes.push_back(code);
-		}
+		glyphBtn.glyphCodes = fontManager.GetActiveFont()->getGlyphCode(type, row);
 
 		glyphButtons.push_back(glyphBtn);
 
@@ -161,21 +99,20 @@ void MovingMessageComposer::displayOptions()
 		float buttonHeight = 40;
 		float offset = 55;
 		float button_y = 50;
-		actionButtons.push_back(Button("General Char",	Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
-		button_y += offset;
-		actionButtons.push_back(Button("Half Char",		Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
-		button_y += offset;
-		actionButtons.push_back(Button("Matra",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
-		button_y += offset;
-		actionButtons.push_back(Button("Special Char",	Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
-		button_y += offset;
+
+		for (auto& type : fontManager.GetActiveFont()->getTypeList())
+		{
+			actionButtons.push_back(Button(type, Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
+			button_y += offset;
+		}
+
 		actionButtons.push_back(Button("Space",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
 		button_y += offset;
 		actionButtons.push_back(Button("Del",			Rectangle{ 10, button_y, buttonWidth, buttonHeight }));
 		button_y += offset*4;
 
 		messageHandler.clearGrid();
-		messageHandler.setGridStartPosition({ 20, button_y });
+		messageHandler.setGridStartPosition({ 20, button_y }); // TODO hardcode y pos here
 		isInitialized = true;
 	}
 	for (auto& button : actionButtons) {

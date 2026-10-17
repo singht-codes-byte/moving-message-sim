@@ -5,7 +5,7 @@
 #include "raylib.h"
 
 #define NUM_COLUMNS 50
-#define SCROLL_SPEED 0.1 // Adjust the scroll speed as needed
+#define SCROLL_SPEED 0.2 // Adjust the scroll speed as needed
 
 class MovingMessageHandler {
 public:
