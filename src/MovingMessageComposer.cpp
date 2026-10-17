@@ -47,8 +47,10 @@ void GlyphButton::draw() const
 		for (int row = 0; row < 8; ++row)
 		{
 			bool isOn = (columnData & (1 << row)) != 0;
-			Color color = isOn ? RED : WHITE;
-			DrawCircle(x + x_offset * col, y + y_offset * row, radius, color);
+			if (isOn)
+			{
+				DrawCircle(x + x_offset * col, y + y_offset * row, radius, RED);
+			}
 		}
 	}
 

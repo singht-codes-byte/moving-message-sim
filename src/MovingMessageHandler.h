@@ -15,6 +15,7 @@ public:
 	void setGridStartPosition(Vector2 start);
 	void resetMessageScroll();
 	void renderGrid();
+	void DrawLED(int x, int y, float radius);
 	void scrollMessage();
 	void shiftMessage(int count);
 

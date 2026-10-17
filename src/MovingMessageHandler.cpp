@@ -32,17 +32,35 @@ void MovingMessageHandler::renderGrid()
 	int y = gridStartPosition.y;
 	const int x_offset = 20;
 	const int y_offset = 20;
-	const int radius = 9;
+	const float radius = 9.f;
 	for (size_t col = 0; col < ledGrid.size(); ++col)
 	{
 		unsigned char columnData = ledGrid[col];
 		for (int row = 0; row < 8; ++row)
 		{
 			bool isOn = (columnData & (1 << row)) != 0;
-			Color color = isOn ? RED : WHITE;
-			DrawCircle(x + x_offset * col, y + y_offset * row, radius, color);
+			if (isOn)
+			{
+				DrawLED(x + x_offset * col, y + y_offset * row, radius);
+			}
 		}
 	}
+}
+
+void MovingMessageHandler::DrawLED(int x, int y, float radius)
+{
+	Color ledColor(RED);
+	for (int i = 4; i >= 1; --i)
+	{
+		float glowRadius = radius + i * 2.0f;
+		unsigned char alpha = (unsigned char)(48.0f / i);
+
+		Color glowColor = ledColor;
+		glowColor.a = alpha;
+
+		DrawCircle(x, y, glowRadius, glowColor);
+	}
+	DrawCircle(x, y, radius, ledColor);
 }
 
 void MovingMessageHandler::setMessageBuffer(const std::vector<unsigned char>& message)
